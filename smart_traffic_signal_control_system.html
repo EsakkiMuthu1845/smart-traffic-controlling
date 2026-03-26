@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;500;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0d12;--bg2:#111520;--bg3:#161b26;--bg4:#1c2333;
+  --border:#ffffff18;--border2:#ffffff28;
+  --text:#e8eaf0;--text2:#8892a4;--text3:#4a5568;
+  --green:#00e87a;--green2:#00c96a;--green-glow:#00e87a40;
+  --yellow:#ffd600;--yellow-glow:#ffd60040;
+  --red:#ff3b5c;--red-glow:#ff3b5c40;
+  --blue:#4d9fff;--blue-glow:#4d9fff30;
+  --accent:#7c5cfc;--accent2:#5a3de8;
+  --emergency:#ff6b2b;--emergency-glow:#ff6b2b40;
+  --card-radius:14px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;padding:0}
+.app{display:flex;flex-direction:column;gap:0;min-height:100vh}
+
+/* HEADER */
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--blue));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.header-title{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.header-sub{font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.status-badge{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;font-family:'JetBrains Mono',monospace}
+.status-dot{width:7px;height:7px;border-radius:50%;animation:pulse-dot 1.5s infinite}
+.status-dot.active{background:var(--green);box-shadow:0 0 6px var(--green)}
+.status-dot.emergency{background:var(--emergency);box-shadow:0 0 6px var(--emergency)}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.4}}
+.time-display{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--text2);background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 12px}
+
+/* MAIN GRID */
+.main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px;flex:1}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+
+/* LEFT PANEL */
+.left-panel{display:flex;flex-direction:column;gap:14px}
+
+/* INTERSECTION */
+.intersection-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--card-radius);padding:16px;position:relative}
+.card-title{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--text2);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title-dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.intersection-wrap{display:flex;align-items:center;justify-content:center;padding:10px 0}
+.intersection{position:relative;width:380px;height:380px;flex-shrink:0}
+.road-h{position:absolute;top:50%;left:0;width:100%;height:100px;transform:translateY(-50%);background:#1a2030;border-top:2px solid #ffffff15;border-bottom:2px solid #ffffff15}
+.road-v{position:absolute;left:50%;top:0;width:100px;height:100%;transform:translateX(-50%);background:#1a2030;border-left:2px solid #ffffff15;border-right:2px solid #ffffff15}
+.road-marking-h{position:absolute;top:50%;left:0;width:100%;height:3px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#ffffff30 0,#ffffff30 24px,transparent 24px,transparent 48px)}
+.road-marking-v{position:absolute;left:50%;top:0;width:3px;height:100%;transform:translateX(-50%);background:repeating-linear-gradient(180deg,#ffffff30 0,#ffffff30 24px,transparent 24px,transparent 48px)}
+.intersection-box{position:absolute;top:50%;left:50%;width:100px;height:100px;transform:translate(-50%,-50%);background:#1a2030;border:2px solid #ffffff10;z-index:2}
+.crosswalk{position:absolute;background:repeating-linear-gradient(90deg,#ffffff18 0,#ffffff18 8px,transparent 8px,transparent 16px);height:14px;width:76px}
+.crosswalk.n{top:140px;left:50%;transform:translateX(-50%)}
+.crosswalk.s{bottom:140px;left:50%;transform:translateX(-50%)}
+.crosswalk.e{left:140px;top:50%;transform:translateY(-50%) rotate(90deg)}
+.crosswalk.w{right:140px;top:50%;transform:translateY(-50%) rotate(90deg)}
+
+/* TRAFFIC LIGHT */
+.tl-wrap{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:10}
+.tl-wrap.n{top:30px;left:50%;transform:translateX(-50%)}
+.tl-wrap.s{bottom:30px;left:50%;transform:translateX(-50%)}
+.tl-wrap.e{right:30px;top:50%;transform:translateY(-50%)}
+.tl-wrap.w{left:30px;top:50%;transform:translateY(-50%)}
+.tl-housing{background:#111827;border:1.5px solid #ffffff25;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px;box-shadow:0 4px 20px #00000060}
+.tl-wrap.e .tl-housing,.tl-wrap.w .tl-housing{flex-direction:row}
+.tl-bulb{width:20px;height:20px;border-radius:50%;transition:all .3s;position:relative}
+.tl-bulb.red{background:#1a0810;border:1.5px solid #ff3b5c60}
+.tl-bulb.red.on{background:var(--red);box-shadow:0 0 12px var(--red),0 0 24px var(--red-glow);border-color:var(--red)}
+.tl-bulb.yellow{background:#1a1408;border:1.5px solid #ffd60060}
+.tl-bulb.yellow.on{background:var(--yellow);box-shadow:0 0 12px var(--yellow),0 0 24px var(--yellow-glow);border-color:var(--yellow)}
+.tl-bulb.green{background:#081a10;border:1.5px solid #00e87a60}
+.tl-bulb.green.on{background:var(--green);box-shadow:0 0 12px var(--green),0 0 24px var(--green-glow);border-color:var(--green)}
+.tl-label{font-size:10px;font-weight:700;color:var(--text2);letter-spacing:.8px;font-family:'JetBrains Mono',monospace}
+.tl-timer{font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--text3);margin-top:1px}
+
+/* VEHICLE INDICATORS */
+.vehicles-n,.vehicles-s,.vehicles-e,.vehicles-w{position:absolute;display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.vehicles-n{top:8px;left:50%;transform:translateX(60px);max-width:80px}
+.vehicles-s{bottom:8px;right:50%;transform:translateX(60px);max-width:80px}
+.vehicles-e{right:8px;top:50%;transform:translateY(-90px);max-width:80px;flex-direction:column}
+.vehicles-w{left:8px;bottom:50%;transform:translateY(-10px);max-width:80px;flex-direction:column}
+.veh-dot{width:8px;height:8px;border-radius:2px;background:#4a5568;transition:background .3s}
+.veh-dot.low{background:#1a6b3a}
+.veh-dot.medium{background:#7c5c0a}
+.veh-dot.high{background:#8b1a2a}
+
+/* DENSITY BAR */
+.density-strip{position:absolute;display:flex;align-items:center;gap:6px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text2)}
+.density-strip.n{bottom:115px;left:50%;transform:translateX(-50%) translateX(52px);white-space:nowrap}
+.density-strip.s{top:115px;right:50%;transform:translateX(50%) translateX(-52px);white-space:nowrap}
+.density-strip.e{left:115px;top:50%;transform:translateY(-50%) translateY(-52px);white-space:nowrap}
+.density-strip.w{right:115px;bottom:50%;transform:translateY(50%) translateY(52px);white-space:nowrap}
+.density-bar{width:40px;height:5px;border-radius:3px;background:#ffffff10;overflow:hidden}
+.density-fill{height:100%;border-radius:3px;transition:width .5s,background .3s}
+
+/* LANE CARDS */
+.lanes-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lane-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;transition:border-color .3s,box-shadow .3s;cursor:pointer}
+.lane-card:hover{border-color:var(--border2)}
+.lane-card.active-green{border-color:#00e87a50;box-shadow:0 0 16px #00e87a12}
+.lane-card.emergency-active{border-color:#ff6b2b80;box-shadow:0 0 20px #ff6b2b20;animation:emg-pulse .8s infinite alternate}
+@keyframes emg-pulse{from{box-shadow:0 0 16px #ff6b2b20}to{box-shadow:0 0 32px #ff6b2b40}}
+.lane-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.lane-name{font-size:12px;font-weight:700;letter-spacing:.5px}
+.lane-sig{width:10px;height:10px;border-radius:50%;transition:all .3s}
+.lane-sig.red{background:var(--red);box-shadow:0 0 6px var(--red)}
+.lane-sig.yellow{background:var(--yellow);box-shadow:0 0 6px var(--yellow)}
+.lane-sig.green{background:var(--green);box-shadow:0 0 6px var(--green)}
+.lane-count-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.lane-count{font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1}
+.lane-count-label{font-size:10px;color:var(--text2)}
+.density-label{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;letter-spacing:.5px}
+.density-label.low{background:#00e87a18;color:#00e87a;border:1px solid #00e87a30}
+.density-label.medium{background:#ffd60018;color:#ffd600;border:1px solid #ffd60030}
+.density-label.high{background:#ff3b5c18;color:#ff3b5c;border:1px solid #ff3b5c30}
+.lane-progress{height:4px;background:#ffffff10;border-radius:2px;overflow:hidden;margin-bottom:10px}
+.lane-progress-fill{height:100%;border-radius:2px;transition:width .5s,background .3s}
+.lane-controls{display:flex;gap:6px}
+.btn-sm{font-size:10px;font-weight:700;letter-spacing:.5px;border:1px solid var(--border2);background:transparent;color:var(--text);border-radius:6px;padding:5px 8px;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif}
+.btn-sm:hover{background:var(--bg3);border-color:var(--border2)}
+.btn-sm.emg{border-color:#ff6b2b60;color:var(--emergency)}
+.btn-sm.emg:hover{background:#ff6b2b18}
+.btn-sm.override{border-color:#4d9fff60;color:var(--blue)}
+.btn-sm.override:hover{background:#4d9fff18}
+.btn-sm.override.active{background:#4d9fff30;border-color:var(--blue)}
+
+/* RIGHT PANEL */
+.right-panel{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--card-radius);padding:14px}
+
+/* AI PANEL */
+.ai-status{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:10px;background:var(--bg3);border-radius:10px;border:1px solid var(--border)}
+.ai-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--accent),var(--blue));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ai-text{flex:1}
+.ai-mode{font-size:11px;font-weight:700;color:var(--text)}
+.ai-desc{font-size:10px;color:var(--text2);margin-top:1px}
+.ai-insight{font-size:11px;color:var(--text);background:var(--bg3);border-left:2px solid var(--accent);padding:8px 10px;border-radius:0 8px 8px 0;margin-bottom:10px;line-height:1.5}
+.peak-indicator{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--bg3);border-radius:8px;margin-bottom:8px}
+.peak-label{font-size:11px;color:var(--text2)}
+.peak-val{font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace}
+
+/* METRICS */
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.metric{background:var(--bg3);border-radius:10px;padding:10px;border:1px solid var(--border)}
+.metric-val{font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1}
+.metric-label{font-size:10px;color:var(--text2);margin-top:3px;letter-spacing:.3px}
+
+/* CHART */
+.chart-wrap{position:relative;height:140px;margin-top:4px}
+
+/* HISTORY LOG */
+.log-list{max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.log-list::-webkit-scrollbar{width:3px}
+.log-list::-webkit-scrollbar-track{background:transparent}
+.log-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.log-item{display:flex;align-items:flex-start;gap:6px;padding:6px 8px;background:var(--bg3);border-radius:8px;font-size:10px}
+.log-time{color:var(--text3);font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.log-text{color:var(--text2);line-height:1.4}
+.log-item.emg .log-text{color:var(--emergency)}
+.log-item.ai .log-text{color:#a78bfa}
+.log-item.green .log-text{color:var(--green)}
+
+/* GLOBAL CONTROLS */
+.controls-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-size:11px;font-weight:700;letter-spacing:.5px;border-radius:8px;padding:8px 14px;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;border:1px solid transparent}
+.btn-primary{background:var(--accent2);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent)}
+.btn-danger{background:#8b1a2a40;color:var(--red);border-color:#ff3b5c50}
+.btn-danger:hover{background:#8b1a2a80}
+.btn-secondary{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.btn-secondary:hover{background:var(--bg4)}
+.sim-speed-wrap{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--text2)}
+.sim-speed-wrap input[type=range]{width:80px;accent-color:var(--accent)}
+
+/* EMERGENCY BANNER */
+.emg-banner{display:none;background:linear-gradient(90deg,#ff6b2b20,transparent);border:1px solid #ff6b2b60;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:11px;color:var(--emergency);font-weight:700;align-items:center;gap:8px;animation:emg-banner .6s infinite alternate}
+@keyframes emg-banner{from{border-color:#ff6b2b40}to{border-color:#ff6b2b90}}
+.emg-banner.visible{display:flex}
+.emg-icon{animation:emg-spin 1s linear infinite}
+@keyframes emg-spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo">🚦</div>
+    <div>
+      <div class="header-title">SmartTraffic AI</div>
+      <div class="header-sub">Intelligent Signal Control System v2.1</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-badge"><div class="status-dot active" id="sys-dot"></div><span id="sys-status">AI ACTIVE</span></div>
+    <div class="time-display" id="clock">--:--:--</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- LEFT -->
+  <div class="left-panel">
+
+    <!-- EMG BANNER -->
+    <div class="emg-banner" id="emg-banner">
+      <span class="emg-icon">⚠</span>
+      <span id="emg-text">EMERGENCY VEHICLE — NORTH LANE — SIGNAL OVERRIDE ACTIVE</span>
+    </div>
+
+    <!-- INTERSECTION -->
+    <div class="intersection-card">
+      <div class="card-title"><div class="card-title-dot"></div>LIVE INTERSECTION — 4-WAY CONTROL</div>
+      <div class="intersection-wrap">
+        <div class="intersection" id="intersection">
+          <div class="road-h"></div>
+          <div class="road-v"></div>
+          <div class="road-marking-h"></div>
+          <div class="road-marking-v"></div>
+          <div class="intersection-box"></div>
+          <div class="crosswalk n"></div>
+          <div class="crosswalk s"></div>
+          <div class="crosswalk e"></div>
+          <div class="crosswalk w"></div>
+
+          <!-- Traffic Lights -->
+          <div class="tl-wrap n" id="tl-n">
+            <div class="tl-housing">
+              <div class="tl-bulb red" id="tl-n-r"></div>
+              <div class="tl-bulb yellow" id="tl-n-y"></div>
+              <div class="tl-bulb green" id="tl-n-g"></div>
+            </div>
+            <div class="tl-label">N</div>
+            <div class="tl-timer" id="tl-n-t">--s</div>
+          </div>
+          <div class="tl-wrap s" id="tl-s">
+            <div class="tl-timer" id="tl-s-t">--s</div>
+            <div class="tl-label">S</div>
+            <div class="tl-housing">
+              <div class="tl-bulb red" id="tl-s-r"></div>
+              <div class="tl-bulb yellow" id="tl-s-y"></div>
+              <div class="tl-bulb green" id="tl-s-g"></div>
+            </div>
+          </div>
+          <div class="tl-wrap e" id="tl-e">
+            <div class="tl-housing">
+              <div class="tl-bulb red" id="tl-e-r"></div>
+              <div class="tl-bulb yellow" id="tl-e-y"></div>
+              <div class="tl-bulb green" id="tl-e-g"></div>
+            </div>
+            <div class="tl-label">E</div>
+            <div class="tl-timer" id="tl-e-t">--s</div>
+          </div>
+          <div class="tl-wrap w" id="tl-w">
+            <div class="tl-housing">
+              <div class="tl-bulb red" id="tl-w-r"></div>
+              <div class="tl-bulb yellow" id="tl-w-y"></div>
+              <div class="tl-bulb green" id="tl-w-g"></div>
+            </div>
+            <div class="tl-label">W</div>
+            <div class="tl-timer" id="tl-w-t">--s</div>
+          </div>
+
+          <!-- Vehicle Density Strips -->
+          <div class="density-strip n"><span id="dn-v">0</span><div class="density-bar"><div class="density-fill" id="dn-bar"></div></div></div>
+          <div class="density-strip s"><span id="ds-v">0</span><div class="density-bar"><div class="density-fill" id="ds-bar"></div></div></div>
+          <div class="density-strip e"><span id="de-v">0</span><div class="density-bar"><div class="density-fill" id="de-bar"></div></div></div>
+          <div class="density-strip w"><span id="dw-v">0</span><div class="density-bar"><div class="density-fill" id="dw-bar"></div></div></div>
+
+          <!-- Vehicle dots -->
+          <div class="vehicles-n" id="veh-n"></div>
+          <div class="vehicles-s" id="veh-s"></div>
+          <div class="vehicles-e" id="veh-e"></div>
+          <div class="vehicles-w" id="veh-w"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LANE CARDS -->
+    <div class="lanes-grid">
+      <div class="lane-card" id="lc-n">
+        <div class="lane-header"><span class="lane-name">⬆ NORTH</span><div class="lane-sig red" id="lsig-n"></div></div>
+        <div class="lane-count-row"><div><div class="lane-count" id="lcount-n">0</div><div class="lane-count-label">vehicles</div></div><div class="density-label low" id="ldlbl-n">LOW</div></div>
+        <div class="lane-progress"><div class="lane-progress-fill" id="lprog-n"></div></div>
+        <div class="lane-controls">
+          <button class="btn-sm emg" onclick="triggerEmergency('n')">🚑 EMG</button>
+          <button class="btn-sm override" id="ovr-n" onclick="toggleOverride('n')">MANUAL</button>
+          <button class="btn-sm" onclick="setLaneCount('n',Math.floor(Math.random()*40))">RND</button>
+        </div>
+      </div>
+      <div class="lane-card" id="lc-s">
+        <div class="lane-header"><span class="lane-name">⬇ SOUTH</span><div class="lane-sig red" id="lsig-s"></div></div>
+        <div class="lane-count-row"><div><div class="lane-count" id="lcount-s">0</div><div class="lane-count-label">vehicles</div></div><div class="density-label low" id="ldlbl-s">LOW</div></div>
+        <div class="lane-progress"><div class="lane-progress-fill" id="lprog-s"></div></div>
+        <div class="lane-controls">
+          <button class="btn-sm emg" onclick="triggerEmergency('s')">🚑 EMG</button>
+          <button class="btn-sm override" id="ovr-s" onclick="toggleOverride('s')">MANUAL</button>
+          <button class="btn-sm" onclick="setLaneCount('s',Math.floor(Math.random()*40))">RND</button>
+        </div>
+      </div>
+      <div class="lane-card" id="lc-e">
+        <div class="lane-header"><span class="lane-name">➡ EAST</span><div class="lane-sig red" id="lsig-e"></div></div>
+        <div class="lane-count-row"><div><div class="lane-count" id="lcount-e">0</div><div class="lane-count-label">vehicles</div></div><div class="density-label low" id="ldlbl-e">LOW</div></div>
+        <div class="lane-progress"><div class="lane-progress-fill" id="lprog-e"></div></div>
+        <div class="lane-controls">
+          <button class="btn-sm emg" onclick="triggerEmergency('e')">🚑 EMG</button>
+          <button class="btn-sm override" id="ovr-e" onclick="toggleOverride('e')">MANUAL</button>
+          <button class="btn-sm" onclick="setLaneCount('e',Math.floor(Math.random()*40))">RND</button>
+        </div>
+      </div>
+      <div class="lane-card" id="lc-w">
+        <div class="lane-header"><span class="lane-name">⬅ WEST</span><div class="lane-sig red" id="lsig-w"></div></div>
+        <div class="lane-count-row"><div><div class="lane-count" id="lcount-w">0</div><div class="lane-count-label">vehicles</div></div><div class="density-label low" id="ldlbl-w">LOW</div></div>
+        <div class="lane-progress"><div class="lane-progress-fill" id="lprog-w"></div></div>
+        <div class="lane-controls">
+          <button class="btn-sm emg" onclick="triggerEmergency('w')">🚑 EMG</button>
+          <button class="btn-sm override" id="ovr-w" onclick="toggleOverride('w')">MANUAL</button>
+          <button class="btn-sm" onclick="setLaneCount('w',Math.floor(Math.random()*40))">RND</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOBAL CONTROLS -->
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>SIMULATION CONTROLS</div>
+      <div class="controls-row">
+        <button class="btn btn-primary" onclick="randomizeAll()">🎲 Randomize All</button>
+        <button class="btn btn-secondary" onclick="simulatePeakHour()">📈 Peak Hour</button>
+        <button class="btn btn-secondary" onclick="clearAll()">🔄 Reset</button>
+        <button class="btn btn-danger" onclick="clearEmergency()">✕ Clear EMG</button>
+        <div class="sim-speed-wrap">
+          <span>Speed:</span>
+          <input type="range" min="0.5" max="3" step="0.5" value="1" id="speed-slider" oninput="simSpeed=parseFloat(this.value)">
+          <span id="speed-val">1x</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <!-- AI BRAIN -->
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--accent)"></div>AI SIGNAL BRAIN</div>
+      <div class="ai-status">
+        <div class="ai-icon">🧠</div>
+        <div class="ai-text">
+          <div class="ai-mode" id="ai-mode">Adaptive Density Mode</div>
+          <div class="ai-desc" id="ai-desc">Optimizing cycle based on traffic load</div>
+        </div>
+      </div>
+      <div class="ai-insight" id="ai-insight">Analyzing traffic patterns across all 4 lanes…</div>
+      <div class="peak-indicator">
+        <span class="peak-label">Current Period</span>
+        <span class="peak-val" id="peak-period" style="color:var(--green)">OFF-PEAK</span>
+      </div>
+      <div class="peak-indicator">
+        <span class="peak-label">Cycle Efficiency</span>
+        <span class="peak-val" id="cycle-eff" style="color:var(--blue)">--</span>
+      </div>
+      <div class="peak-indicator">
+        <span class="peak-label">Next Green Lane</span>
+        <span class="peak-val" id="next-green" style="color:var(--yellow)">--</span>
+      </div>
+      <div class="peak-indicator">
+        <span class="peak-label">Avg Wait Time</span>
+        <span class="peak-val" id="avg-wait" style="color:var(--text)">--</span>
+      </div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--blue)"></div>LIVE METRICS</div>
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-val" id="m-total" style="color:var(--blue)">0</div>
+          <div class="metric-label">TOTAL VEHICLES</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="m-cycles" style="color:var(--accent)">0</div>
+          <div class="metric-label">CYCLES DONE</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="m-emg" style="color:var(--emergency)">0</div>
+          <div class="metric-label">EMERGENCIES</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="m-eff" style="color:var(--green)">0%</div>
+          <div class="metric-label">THROUGHPUT</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="traffic-chart"></canvas>
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--green)"></div>EVENT LOG</div>
+      <div class="log-list" id="log-list"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const DIRS=['n','s','e','w'];
+const DIR_NAMES={n:'North',s:'South',e:'East',w:'West'};
+const PHASE_PAIRS=[['n','s'],['e','w']];
+
+let state={
+  counts:{n:8,s:5,e:14,w:3},
+  signals:{n:'red',s:'red',e:'red',w:'red'},
+  timers:{n:0,s:0,e:0,w:0},
+  overrides:{n:false,s:false,e:false,w:false},
+  emergency:null,
+  phase:0,
+  phaseTimer:0,
+  phaseState:'green',
+  cycleDone:0,
+  emgCount:0,
+  throughput:0,
+  chartData:Array(20).fill(0),
+  patterns:[],
+  tick:0
+};
+let simSpeed=1;
+let lastTick=0;
+let animFrame;
+let chart;
+let peakMode=false;
+
+function initChart(){
+  const ctx=document.getElementById('traffic-chart').getContext('2d');
+  chart=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:Array(20).fill(''),
+      datasets:[
+        {label:'North',data:[...state.chartData],borderColor:'#4d9fff',backgroundColor:'#4d9fff18',borderWidth:1.5,fill:true,tension:.4,pointRadius:0},
+        {label:'South',data:[...state.chartData],borderColor:'#7c5cfc',backgroundColor:'#7c5cfc18',borderWidth:1.5,fill:true,tension:.4,pointRadius:0},
+        {label:'East',data:[...state.chartData],borderColor:'#00e87a',backgroundColor:'#00e87a18',borderWidth:1.5,fill:true,tension:.4,pointRadius:0},
+        {label:'West',data:[...state.chartData],borderColor:'#ffd600',backgroundColor:'#ffd60018',borderWidth:1.5,fill:true,tension:.4,pointRadius:0}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:200},
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{display:false},
+        y:{min:0,max:40,grid:{color:'#ffffff08'},ticks:{color:'#4a5568',font:{size:9},stepSize:10}}
+      }
+    }
+  });
+}
+
+function getDensity(c){return c<=5?'low':c<=20?'medium':'high'}
+function getDensityColor(d){return d==='low'?'#00e87a':d==='medium'?'#ffd600':'#ff3b5c'}
+function getGreenDuration(c){return Math.max(8,Math.min(30,8+Math.floor(c*0.6)))}
+
+function calcCycleEff(){
+  const total=DIRS.reduce((a,d)=>a+state.counts[d],0);
+  if(!total)return 0;
+  const max=Math.max(...DIRS.map(d=>state.counts[d]));
+  return Math.round((total-max)/total*100+60);
+}
+
+function getAIInsight(){
+  if(state.emergency){
+    return `EMERGENCY OVERRIDE: Clearing ${DIR_NAMES[state.emergency]} corridor for emergency vehicle. All other lanes holding.`;
+  }
+  const sorted=[...DIRS].sort((a,b)=>state.counts[b]-state.counts[a]);
+  const top=sorted[0];const bot=sorted[3];
+  const h=getHour();
+  if(h>=7&&h<=9)return `Peak morning traffic detected. ${DIR_NAMES[top]} corridor has highest load (${state.counts[top]} vehicles). Extended green allocated.`;
+  if(h>=17&&h<=19)return `Evening rush hour pattern. Prioritizing ${DIR_NAMES[top]} with ${state.counts[top]} vehicles queued. Low traffic on ${DIR_NAMES[bot]}.`;
+  if(state.counts[top]>25)return `High congestion on ${DIR_NAMES[top]}. AI allocating ${getGreenDuration(state.counts[top])}s green phase to clear backlog.`;
+  if(DIRS.every(d=>state.counts[d]<5))return `Low traffic across all lanes. Cycling minimum green durations for smooth flow.`;
+  return `Balanced distribution detected. Optimizing phase rotation for ${calcCycleEff()}% throughput efficiency.`;
+}
+
+function getPeakPeriod(){
+  const h=getHour();
+  if((h>=7&&h<=9)||(h>=17&&h<=19))return{label:'PEAK HOUR',color:'var(--red)'};
+  if(h>=6&&h<=20)return{label:'NORMAL',color:'var(--yellow)'};
+  return{label:'OFF-PEAK',color:'var(--green)'};
+}
+
+function getHour(){
+  return new Date().getHours();
+}
+
+function setSignal(dir,sig){
+  state.signals[dir]=sig;
+}
+
+function applyPhase(){
+  if(state.emergency){
+    DIRS.forEach(d=>{
+      if(d===state.emergency){setSignal(d,'green')}
+      else{setSignal(d,'red')}
+    });
+    return;
+  }
+  const pair=PHASE_PAIRS[state.phase];
+  const other=PHASE_PAIRS[1-state.phase];
+  if(state.phaseState==='green'){
+    pair.forEach(d=>setSignal(d,'green'));
+    other.forEach(d=>setSignal(d,'red'));
+  } else if(state.phaseState==='yellow'){
+    pair.forEach(d=>setSignal(d,'yellow'));
+    other.forEach(d=>setSignal(d,'red'));
+  } else {
+    DIRS.forEach(d=>setSignal(d,'red'));
+  }
+}
+
+function getNextGreenLane(){
+  if(state.emergency)return DIR_NAMES[state.emergency]+' (EMG)';
+  const nextPhase=1-state.phase;
+  const pair=PHASE_PAIRS[nextPhase];
+  return pair.map(d=>DIR_NAMES[d]).join(' & ');
+}
+
+function updatePhase(dtSec){
+  if(state.emergency)return;
+  const pair=PHASE_PAIRS[state.phase];
+  const greenDur=Math.max(...pair.map(d=>getGreenDuration(state.counts[d])));
+  const yellowDur=3;
+  const allRedDur=1;
+  state.phaseTimer+=dtSec;
+  if(state.phaseState==='green'&&state.phaseTimer>=greenDur){
+    state.phaseTimer=0;state.phaseState='yellow';
+    addLog(`${pair.map(d=>DIR_NAMES[d]).join('/')} → YELLOW (${greenDur}s green done)`,'');
+  } else if(state.phaseState==='yellow'&&state.phaseTimer>=yellowDur){
+    state.phaseTimer=0;state.phaseState='allred';
+  } else if(state.phaseState==='allred'&&state.phaseTimer>=allRedDur){
+    state.phaseTimer=0;state.phaseState='green';
+    state.phase=1-state.phase;
+    state.cycleDone++;
+    const np=PHASE_PAIRS[state.phase];
+    addLog(`${np.map(d=>DIR_NAMES[d]).join('/')} → GREEN (${getGreenDuration(Math.max(...np.map(d=>state.counts[d])))}s allocated)`,'green');
+  }
+  applyPhase();
+  DIRS.forEach(d=>{
+    const sig=state.signals[d];
+    const inPair=PHASE_PAIRS[state.phase].includes(d);
+    if(sig==='green'){
+      const rem=greenDur-state.phaseTimer;
+      state.timers[d]=Math.max(0,Math.round(rem));
+    } else if(sig==='yellow'){
+      state.timers[d]=Math.max(0,Math.round(yellowDur-state.phaseTimer));
+    } else {
+      const nextGreen=inPair?allRedDur-state.phaseTimer+0:(state.phaseState==='green'?greenDur-state.phaseTimer+yellowDur+allRedDur:state.phaseState==='yellow'?yellowDur-state.phaseTimer+allRedDur:allRedDur-state.phaseTimer);
+      state.timers[d]=Math.max(0,Math.round(nextGreen));
+    }
+  });
+}
+
+function updateVehicles(dtSec){
+  if(!state.emergency){
+    DIRS.forEach(d=>{
+      if(state.signals[d]==='green'){
+        const rate=0.8+Math.random()*0.5;
+        state.counts[d]=Math.max(0,state.counts[d]-rate*dtSec);
+      }
+    });
+  }
+  if(Math.random()<0.15*dtSec){
+    const d=DIRS[Math.floor(Math.random()*4)];
+    const add=Math.floor(Math.random()*3)+1;
+    state.counts[d]=Math.min(40,state.counts[d]+add);
+  }
+  state.throughput=calcCycleEff();
+}
+
+function updateChart(){
+  const total=DIRS.reduce((a,d)=>a+state.counts[d],0);
+  state.chartData.push(Math.round(total));
+  if(state.chartData.length>20)state.chartData.shift();
+  if(chart){
+    chart.data.datasets[0].data=Array(20).fill(0).map((_,i)=>Math.max(0,Math.round(state.counts.n+Math.sin(i*0.4+state.tick*0.1)*2)));
+    chart.data.datasets[1].data=Array(20).fill(0).map((_,i)=>Math.max(0,Math.round(state.counts.s+Math.sin(i*0.3+state.tick*0.08)*1.5)));
+    chart.data.datasets[2].data=Array(20).fill(0).map((_,i)=>Math.max(0,Math.round(state.counts.e+Math.sin(i*0.5+state.tick*0.12)*2.5)));
+    chart.data.datasets[3].data=Array(20).fill(0).map((_,i)=>Math.max(0,Math.round(state.counts.w+Math.sin(i*0.35+state.tick*0.09)*1.8)));
+    chart.update('none');
+  }
+}
+
+function renderUI(){
+  // Clock
+  document.getElementById('clock').textContent=new Date().toLocaleTimeString();
+  // Speed
+  document.getElementById('speed-val').textContent=simSpeed+'x';
+
+  // Lane cards + intersection
+  DIRS.forEach(d=>{
+    const c=Math.max(0,Math.round(state.counts[d]));
+    const den=getDensity(c);
+    const sig=state.signals[d];
+    const color=getDensityColor(den);
+    const pct=Math.min(100,c/40*100);
+
+    // counts
+    document.getElementById('lcount-'+d).textContent=c;
+    document.getElementById('ldlbl-'+d).textContent=den.toUpperCase();
+    document.getElementById('ldlbl-'+d).className='density-label '+den;
+    const prog=document.getElementById('lprog-'+d);
+    prog.style.width=pct+'%';
+    prog.style.background=color;
+
+    // signal indicator in card
+    const lsig=document.getElementById('lsig-'+d);
+    lsig.className='lane-sig '+sig;
+
+    // traffic lights
+    ['r','y','g'].forEach(b=>{
+      const el=document.getElementById('tl-'+d+'-'+b);
+      el.className='tl-bulb '+(b==='r'?'red':b==='y'?'yellow':'green');
+      const on=(b==='r'&&sig==='red')||(b==='y'&&sig==='yellow')||(b==='g'&&sig==='green');
+      if(on)el.classList.add('on');
+    });
+
+    // timer
+    document.getElementById('tl-'+d+'-t').textContent=state.timers[d]+'s';
+
+    // density bar
+    const bar=document.getElementById('d'+d+'-bar');
+    if(bar){bar.style.width=pct+'%';bar.style.background=color;}
+    const vv=document.getElementById('d'+d+'-v');
+    if(vv)vv.textContent=c;
+
+    // vehicle dots
+    const veh=document.getElementById('veh-'+d);
+    if(veh){
+      veh.innerHTML='';
+      const show=Math.min(c,12);
+      for(let i=0;i<show;i++){
+        const dot=document.createElement('div');
+        dot.className='veh-dot '+den;
+        veh.appendChild(dot);
+      }
+    }
+
+    // lane card state
+    const lc=document.getElementById('lc-'+d);
+    lc.className='lane-card'+(sig==='green'?' active-green':'')+(state.emergency===d?' emergency-active':'');
+  });
+
+  // Metrics
+  const total=DIRS.reduce((a,d)=>a+Math.round(state.counts[d]),0);
+  document.getElementById('m-total').textContent=total;
+  document.getElementById('m-cycles').textContent=state.cycleDone;
+  document.getElementById('m-emg').textContent=state.emgCount;
+  document.getElementById('m-eff').textContent=state.throughput+'%';
+
+  // AI panel
+  const peak=getPeakPeriod();
+  document.getElementById('peak-period').textContent=peak.label;
+  document.getElementById('peak-period').style.color=peak.color;
+  document.getElementById('ai-insight').textContent=getAIInsight();
+  document.getElementById('cycle-eff').textContent=calcCycleEff()+'%';
+  document.getElementById('next-green').textContent=getNextGreenLane();
+  const avgW=DIRS.filter(d=>state.signals[d]==='red').map(d=>state.timers[d]);
+  document.getElementById('avg-wait').textContent=avgW.length?Math.round(avgW.reduce((a,b)=>a+b,0)/avgW.length)+'s':'--';
+
+  // Emergency banner
+  const banner=document.getElementById('emg-banner');
+  if(state.emergency){
+    banner.classList.add('visible');
+    document.getElementById('emg-text').textContent=`EMERGENCY VEHICLE — ${DIR_NAMES[state.emergency].toUpperCase()} LANE — SIGNAL OVERRIDE ACTIVE`;
+    document.getElementById('sys-dot').className='status-dot emergency';
+    document.getElementById('sys-status').textContent='EMERGENCY MODE';
+    document.getElementById('ai-mode').textContent='Emergency Override Mode';
+    document.getElementById('ai-desc').textContent='All signals held — emergency corridor cleared';
+  } else {
+    banner.classList.remove('visible');
+    document.getElementById('sys-dot').className='status-dot active';
+    document.getElementById('sys-status').textContent='AI ACTIVE';
+    document.getElementById('ai-mode').textContent='Adaptive Density Mode';
+    document.getElementById('ai-desc').textContent='Optimizing cycle based on traffic load';
+  }
+}
+
+let lastChartUpdate=0;
+function loop(ts){
+  if(!lastTick)lastTick=ts;
+  const dtMs=(ts-lastTick)*simSpeed;
+  const dtSec=dtMs/1000;
+  lastTick=ts;
+  state.tick++;
+
+  updatePhase(dtSec);
+  updateVehicles(dtSec);
+  renderUI();
+
+  if(ts-lastChartUpdate>1500){
+    updateChart();
+    lastChartUpdate=ts;
+  }
+
+  animFrame=requestAnimationFrame(loop);
+}
+
+function addLog(text,type){
+  const list=document.getElementById('log-list');
+  const item=document.createElement('div');
+  item.className='log-item'+(type?' '+type:'');
+  const t=new Date().toLocaleTimeString('en',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  item.innerHTML=`<span class="log-time">${t}</span><span class="log-text">${text}</span>`;
+  list.prepend(item);
+  while(list.children.length>30)list.removeChild(list.lastChild);
+}
+
+function triggerEmergency(dir){
+  state.emergency=dir;
+  state.emgCount++;
+  DIRS.forEach(d=>{
+    if(d===dir)setSignal(d,'green');
+    else setSignal(d,'red');
+  });
+  addLog(`EMERGENCY: ${DIR_NAMES[dir]} lane — ambulance override activated`,'emg');
+  setTimeout(()=>{
+    if(state.emergency===dir){
+      clearEmergency();
+    }
+  },12000/simSpeed);
+}
+
+function clearEmergency(){
+  if(state.emergency){
+    addLog(`Emergency cleared on ${DIR_NAMES[state.emergency]}. Resuming AI control.`,'ai');
+    state.emergency=null;
+    state.phaseTimer=0;
+    state.phaseState='allred';
+    applyPhase();
+  }
+}
+
+function toggleOverride(dir){
+  const btn=document.getElementById('ovr-'+dir);
+  state.overrides[dir]=!state.overrides[dir];
+  if(state.overrides[dir]){
+    btn.classList.add('active');
+    setSignal(dir,'green');
+    addLog(`Manual override: ${DIR_NAMES[dir]} forced GREEN`,'ai');
+  } else {
+    btn.classList.remove('active');
+    addLog(`Manual override released: ${DIR_NAMES[dir]}`,'');
+    applyPhase();
+  }
+}
+
+function setLaneCount(dir,val){
+  state.counts[dir]=Math.min(40,Math.max(0,val));
+}
+
+function randomizeAll(){
+  DIRS.forEach(d=>state.counts[d]=Math.floor(Math.random()*35)+1);
+  addLog('All lanes randomized by operator','ai');
+}
+
+function simulatePeakHour(){
+  state.counts={n:32,s:28,e:35,w:22};
+  addLog('SIMULATION: Peak hour traffic pattern loaded','ai');
+}
+
+function clearAll(){
+  DIRS.forEach(d=>{state.counts[d]=0;state.overrides[d]=false;document.getElementById('ovr-'+d).classList.remove('active');});
+  clearEmergency();
+  addLog('System reset by operator','');
+}
+
+// Speed slider
+document.getElementById('speed-slider').addEventListener('input',function(){
+  simSpeed=parseFloat(this.value);
+  document.getElementById('speed-val').textContent=simSpeed+'x';
+});
+
+// Init
+initChart();
+applyPhase();
+addLog('System initialized. AI signal brain online.','ai');
+addLog('North/South phase → GREEN (initial)','green');
+setSignal('n','green');setSignal('s','green');setSignal('e','red');setSignal('w','red');
+state.counts={n:12,s:7,e:18,w:4};
+animFrame=requestAnimationFrame(loop);
+</script>
+</body>
+</html>
